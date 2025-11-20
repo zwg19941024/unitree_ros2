@@ -1,0 +1,31 @@
+{
+  "image_file": "SG.png",
+  "coordinate_system": "ENU (East-North-Up)",
+  "resolution": 0.5,
+  "image_size": {
+    "width": 803,
+    "height": 658
+  },
+  "coordinate_bounds": {
+    "east": {
+      "min": 755696.647,
+      "max": 756097.622
+    },
+    "north": {
+      "min": 2738957.93,
+      "max": 2739286.347
+    }
+  },
+  "origin": {
+    "east": 755696.647,
+    "north": 2738957.93
+  },
+  "coordinate_conversion": {
+    "formula": "real_east = pixel_x * 0.5 + 755696.647000, real_north = pixel_y * 0.5 + 2738957.930000",
+    "resolution": 0.5,
+    "origin_east": 755696.647,
+    "origin_north": 2738957.93
+  },
+  "generated_by": "Point Cloud Visualizer",
+  "timestamp": "2025-09-22 11:47:01"
+}

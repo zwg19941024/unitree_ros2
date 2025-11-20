@@ -1,0 +1,31 @@
+{
+  "image_file": "jmw17.png",
+  "coordinate_system": "ENU (East-North-Up)",
+  "resolution": 0.5,
+  "image_size": {
+    "width": 172,
+    "height": 189
+  },
+  "coordinate_bounds": {
+    "east": {
+      "min": 758049.932,
+      "max": 758135.359
+    },
+    "north": {
+      "min": 2521492.104,
+      "max": 2521585.758
+    }
+  },
+  "origin": {
+    "east": 758049.932,
+    "north": 2521492.104
+  },
+  "coordinate_conversion": {
+    "formula": "real_east = pixel_x * 0.5 + 758049.932000, real_north = pixel_y * 0.5 + 2521492.104000",
+    "resolution": 0.5,
+    "origin_east": 758049.932,
+    "origin_north": 2521492.104
+  },
+  "generated_by": "Point Cloud Visualizer",
+  "timestamp": "2025-10-27 14:07:15"
+}

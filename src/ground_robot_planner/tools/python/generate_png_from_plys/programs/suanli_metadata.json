@@ -1,0 +1,31 @@
+{
+  "image_file": "suanli.png",
+  "coordinate_system": "ENU (East-North-Up)",
+  "resolution": 0.5,
+  "image_size": {
+    "width": 1370,
+    "height": 1249
+  },
+  "coordinate_bounds": {
+    "east": {
+      "min": 238264.9,
+      "max": 238948.908
+    },
+    "north": {
+      "min": 3358331.339,
+      "max": 3358955.024
+    }
+  },
+  "origin": {
+    "east": 238264.9,
+    "north": 3358331.339
+  },
+  "coordinate_conversion": {
+    "formula": "real_east = pixel_x * 0.5 + 238264.900000, real_north = pixel_y * 0.5 + 3358331.339000",
+    "resolution": 0.5,
+    "origin_east": 238264.9,
+    "origin_north": 3358331.339
+  },
+  "generated_by": "Point Cloud Visualizer",
+  "timestamp": "2025-10-21 12:00:41"
+}

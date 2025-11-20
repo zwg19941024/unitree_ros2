@@ -1,0 +1,13 @@
+[Unit]
+Description=WebRTC Python Publisher
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3.8 /home/unitree/DogProjects/GroundRobotPlanner_ros2/WebRTC/webrtc-whip-stream.py
+Restart=always
+User=root
+WorkingDirectory=/home/unitree/DogProjects/GroundRobotPlanner_ros2/WebRTC
+
+[Install]
+WantedBy=multi-user.target

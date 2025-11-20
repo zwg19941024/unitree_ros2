@@ -1,0 +1,31 @@
+{
+  "image_file": "z_map_end.png",
+  "coordinate_system": "ENU (East-North-Up)",
+  "resolution": 0.5,
+  "image_size": {
+    "width": 2534,
+    "height": 1480
+  },
+  "coordinate_bounds": {
+    "east": {
+      "min": 238654.848,
+      "max": 239921.216
+    },
+    "north": {
+      "min": 3364362.39,
+      "max": 3365101.715
+    }
+  },
+  "origin": {
+    "east": 238654.848,
+    "north": 3364362.39
+  },
+  "coordinate_conversion": {
+    "formula": "real_east = pixel_x * 0.5 + 238654.848000, real_north = pixel_y * 0.5 + 3364362.390000",
+    "resolution": 0.5,
+    "origin_east": 238654.848,
+    "origin_north": 3364362.39
+  },
+  "generated_by": "Point Cloud Visualizer",
+  "timestamp": "2025-09-11 21:40:44"
+}

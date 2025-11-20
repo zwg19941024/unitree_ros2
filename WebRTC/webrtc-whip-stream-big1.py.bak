@@ -1,0 +1,155 @@
+import asyncio
+import cv2
+import argparse
+
+import requests
+from aiortc import RTCPeerConnection, VideoStreamTrack, RTCSessionDescription
+from aiortc.contrib.media import MediaPlayer
+from av import VideoFrame
+# 在创建RTCPeerConnection前添加
+from aiortc.rtcrtpsender import RTCRtpSender
+RTCRtpSender.MIN_BITRATE = 100_000  # 100 kbps
+RTCRtpSender.MAX_BITRATE = 500_000  # 500 kbps
+
+# Custom VideoStreamTrack that reads video from GStreamer stream
+class GStreamerVideoStreamTrack(VideoStreamTrack):
+    def __init__(self, gstreamer_pipeline):
+        super().__init__()
+        print(f"初始化GStreamer管道: {gstreamer_pipeline}")
+        self.cap = cv2.VideoCapture(gstreamer_pipeline, cv2.CAP_GSTREAMER)
+        if not self.cap.isOpened():
+            print(f"错误：无法打开GStreamer管道")
+            # 尝试显示更详细的错误
+            import subprocess
+            result = subprocess.run(['gst-inspect-1.0', 'nvv4l2decoder'], 
+                                   capture_output=True, text=True)
+            print(f"检查nvv4l2decoder: {result.stdout}")
+            raise RuntimeError("GStreamer管道初始化失败")
+        print("GStreamer管道成功初始化")
+        # 添加帧率控制
+        self.frame_interval = 1 / 30  # 假设目标帧率为30fps
+        self.last_frame_time = 0
+        # 添加缓存上一帧
+        self.last_frame = None
+
+    async def recv(self):
+        # 帧率控制
+        current_time = asyncio.get_event_loop().time()
+        if current_time - self.last_frame_time < self.frame_interval:
+            # 如果距离上次发送帧的时间不够，返回上一帧
+            if self.last_frame is not None:
+                pts, time_base = await self.next_timestamp()
+                self.last_frame.pts = pts
+                self.last_frame.time_base = time_base
+                return self.last_frame
+        
+        # 读取新帧
+        ret, frame = self.cap.read()
+        if not ret:
+            raise Exception("Failed to read frame from GStreamer pipeline.")
+        
+        # 可以考虑在这里添加帧的缩放处理，减小分辨率
+        frame = cv2.resize(frame, (640, 360))  # 降低分辨率
+        
+        # 转换为WebRTC视频帧
+        video_frame = VideoFrame.from_ndarray(frame, format="bgr24")
+        pts, time_base = await self.next_timestamp()
+        video_frame.pts = pts
+        video_frame.time_base = time_base
+        
+        # 更新时间戳和缓存帧
+        self.last_frame_time = current_time
+        self.last_frame = video_frame
+        
+        return video_frame
+
+    def __del__(self):
+        # Release GStreamer resources
+        self.cap.release()
+
+class VideoStream(VideoStreamTrack):
+    def __init__(self, video_source: str):
+        super().__init__()
+        self.player = MediaPlayer(video_source)
+
+    async def recv(self):
+        frame = await self.player.video.recv()
+        return frame
+
+
+class CameraStream(VideoStreamTrack):
+    def __init__(self, camera_index: int = 0):
+        super().__init__()
+        print("camera_index", camera_index)
+        self.cap = cv2.VideoCapture(camera_index)
+        if not self.cap.isOpened():
+            raise RuntimeError("Cannot open the camera")
+
+    async def recv(self):
+        ret, frame = self.cap.read()
+        if not ret:
+            return None
+
+        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        frame = VideoFrame.from_ndarray(frame, format="rgb24")
+        pts, time_base = await self.next_timestamp()
+        frame.pts = pts
+        frame.time_base = time_base
+        return frame
+
+
+async def run_webrtc(url = 'http://47.96.170.89:8000/rtc/v1/whip/?app=live', robot_id = '019738a3-18db-7141-9610-5c3ae1cc2a67:1', eip = '47.96.170.89:8007'):
+    pc = RTCPeerConnection()
+    
+    # 优化GStreamer管道
+    gstreamer_str = (
+        "udpsrc address=230.1.1.1 port=1720 multicast-iface=eth0 ! "
+       "queue ! application/x-rtp, media=video, encoding-name=H264 ! rtph264depay ! "
+       "queue ! h264parse ! queue ! "
+       "nvv4l2decoder ! nvvidconv ! "
+       "video/x-raw,width=800,height=450,format=BGRx ! "
+       "queue ! videoconvert ! video/x-raw,format=BGR ! "
+       "appsink drop=1 max-buffers=1 sync=false"
+    )
+
+    camera_source = GStreamerVideoStreamTrack(gstreamer_str)
+    pc.addTransceiver(trackOrKind=camera_source, direction='sendonly')
+
+    offer = await pc.createOffer()
+    await pc.setLocalDescription(offer)
+
+    headers = {'Content-Type': 'application/sdp'}
+    url_whip = url + '&stream=' + robot_id + '&eip=' + eip
+    answer = requests.request("POST", url_whip, headers=headers, data=offer.sdp)
+    answer_sdp = answer.text
+
+    print(answer_sdp)
+
+    await pc.setRemoteDescription(RTCSessionDescription(
+        type='answer',
+        sdp=answer_sdp
+    ))
+    
+    while True:
+        await asyncio.sleep(1)
+
+
+if __name__ == "__main__":
+    # Create command line argument parser
+    parser = argparse.ArgumentParser(description='WebRTC WHIP Service')
+    parser.add_argument('--url', type=str, 
+                      default='http://47.96.170.89:8000/rtc/v1/whip/?app=live',
+                      help='WHIP server URL')
+    parser.add_argument('--robot-id', type=str,
+                      default='019738a3-18db-7141-9610-5c3ae1cc2a67:1',
+                      help='Robot ID')
+    parser.add_argument('--eip', type=str,
+                      default='47.96.170.89:8007',
+                      help='EIP address and port')
+
+    args = parser.parse_args()
+    
+    print(args)
+    
+    # Use parsed parameters to run service
+    asyncio.run(run_webrtc(url=args.url, robot_id=args.robot_id, eip=args.eip))

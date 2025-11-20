@@ -1,0 +1,48 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# ROS2
+build/
+install/
+log/
+src/ground_robot_planner/build/
+src/ground_robot_planner/install/
+src/ground_robot_planner/log/
+
+# python
+scripts/__pycache__/
+
+# other
+1.txt
+robot_stats_*.txt
+
